@@ -1,0 +1,337 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Search crossword clues and find answers instantly.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.url.origin).href} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-banner">
+        <a href="/" class="brand">
+          <svg class="brand-mark" width="52" height="52" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0" y="0" width="44" height="44" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/>
+            <rect x="17" y="17" width="10" height="10" fill="var(--ink)"/>
+            <rect x="56" y="0" width="44" height="44" fill="var(--ink)"/>
+            <rect x="0" y="56" width="44" height="44" fill="var(--ink)"/>
+            <rect x="17" y="73" width="10" height="10" fill="var(--paper)"/>
+            <rect x="56" y="56" width="44" height="44" fill="var(--accent)"/>
+          </svg>
+          <span>Pratclue</span>
+        </a>
+        <p class="tagline">&laquo;Find crossword answers fast&raquo;</p>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p>Pratclue &middot; built for crossword solvers</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --ink: #2b2a26;
+    --paper: #faf8f3;
+    --accent: #a3372c;
+    --line: #e1ddd2;
+    --muted: #8c8574;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--paper);
+  }
+
+  body {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+    position: relative;
+  }
+
+  /* Faint original crossword-grid illustration behind everything */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%232b2a26' stroke-width='1.2'%3E%3Crect x='0' y='0' width='120' height='120'/%3E%3Cline x1='20' y1='0' x2='20' y2='120'/%3E%3Cline x1='40' y1='0' x2='40' y2='120'/%3E%3Cline x1='60' y1='0' x2='60' y2='120'/%3E%3Cline x1='80' y1='0' x2='80' y2='120'/%3E%3Cline x1='100' y1='0' x2='100' y2='120'/%3E%3Cline x1='0' y1='20' x2='120' y2='20'/%3E%3Cline x1='0' y1='40' x2='120' y2='40'/%3E%3Cline x1='0' y1='60' x2='120' y2='60'/%3E%3Cline x1='0' y1='80' x2='120' y2='80'/%3E%3Cline x1='0' y1='100' x2='120' y2='100'/%3E%3C/g%3E%3Cg fill='%232b2a26'%3E%3Crect x='40' y='0' width='20' height='20'/%3E%3Crect x='0' y='40' width='20' height='20'/%3E%3Crect x='100' y='40' width='20' height='20'/%3E%3Crect x='60' y='60' width='20' height='20'/%3E%3Crect x='20' y='80' width='20' height='20'/%3E%3Crect x='80' y='100' width='20' height='20'/%3E%3C/g%3E%3Cg font-family='Georgia, serif' font-size='7' fill='%232b2a26'%3E%3Ctext x='2' y='9'%3E1%3C/text%3E%3Ctext x='22' y='29'%3E2%3C/text%3E%3Ctext x='62' y='9'%3E3%3C/text%3E%3Ctext x='82' y='49'%3E4%3C/text%3E%3Ctext x='2' y='69'%3E5%3C/text%3E%3Ctext x='42' y='89'%3E6%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 120px;
+  }
+
+  .site-header,
+  main,
+  .site-footer {
+    position: relative;
+    z-index: 1;
+  }
+
+  a {
+    color: var(--accent);
+  }
+
+  .site-header {
+    padding: 1.75rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: #f2efe6;
+  }
+
+  .header-banner {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 2.1rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--accent);
+    letter-spacing: 0.01em;
+  }
+
+  .brand-mark {
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .tagline {
+    margin: 0.4rem 0 0 3.9rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .site-footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 300;
+    border-top: 1px solid var(--line);
+  }
+
+  input[type='text'] {
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 300;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(43, 42, 38, 0.04);
+  }
+
+  input[type='text']:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.75rem 1.25rem;
+    border: none;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  /* ---- Grouped clue results (homepage search + clue detail page) ---- */
+
+  .result-groups {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .result-count {
+    margin-top: 1.1rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 300;
+  }
+
+  .clue-group {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .clue-heading {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink);
+    margin-bottom: 0.7rem;
+  }
+
+  .clue-heading:hover {
+    color: var(--accent);
+  }
+
+  .answers-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .answer-row {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+
+  .answer-text {
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+
+  .answer-row:hover .answer-text {
+    color: var(--accent);
+  }
+
+  .answer-meta {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .letter-box {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1.5px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: #fff;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  /* Letter-box grid — used only on the clue detail page ([slug].astro) */
+  .answer-grid {
+    display: inline-flex;
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
+    gap: 0.1rem;
+    text-decoration: none;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  /* Shrink boxes so a long answer stays on one line (down to a readable minimum,
+     then it wraps). --n is the answer length, set inline on .answer-grid. */
+  .answer-grid[style*='--n'] .letter-box {
+    width: clamp(0.95rem, calc((min(100vw, 640px) - 5.5rem) / var(--n) - 0.1rem), 1.75rem);
+    height: clamp(0.95rem, calc((min(100vw, 640px) - 5.5rem) / var(--n) - 0.1rem), 1.75rem);
+    font-size: clamp(0.62rem, calc(((min(100vw, 640px) - 5.5rem) / var(--n) - 0.1rem) * 0.55), 0.9rem);
+  }
+
+  .letter-box--given {
+    background: #f2efe6;
+  }
+
+  .answer-grid:hover .letter-box,
+  .answer-row:hover .letter-box {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  @media (max-width: 480px) {
+    main {
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .clue-group {
+      padding: 0.85rem 0.9rem;
+    }
+
+    .letter-box {
+      width: 1.45rem;
+      height: 1.45rem;
+      font-size: 0.75rem;
+    }
+
+    .brand {
+      font-size: 1.7rem;
+    }
+
+    .tagline {
+      margin-left: 3.3rem;
+      font-size: 0.82rem;
+    }
+  }
+
+  /* Used on the clue detail page ([slug].astro) for each answer row */
+  .result-item {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .result-meta {
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--muted);
+  }
+
+  .empty-state {
+    color: var(--muted);
+    font-weight: 300;
+    margin-top: 1.5rem;
+  }
+</style>

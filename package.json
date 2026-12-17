@@ -1,0 +1,28 @@
+{
+  "name": "pratclue",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "embed": "node scripts/embed.mjs",
+    "embed:dry": "node scripts/embed.mjs --dry-run",
+    "eval": "node scripts/eval.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.3.1"
+  },
+  "allowScripts": {
+    "esbuild": true
+  },
+  "devDependencies": {
+    "@astrojs/cloudflare": "^14.3.0",
+    "@cloudflare/workers-types": "^5.20260905.1",
+    "wrangler": "^4.129.0"
+  }
+}

@@ -1,0 +1,363 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Pratclue — Crossword Clue Search">
+  <form id="search-form" role="search">
+    <input
+      type="text"
+      name="q"
+      id="search-input"
+      placeholder="Type a crossword clue…"
+      autocomplete="off"
+      autofocus
+    />
+    <fieldset class="mode-toggle" aria-label="Search mode">
+      <legend>Search by</legend>
+      <label><input type="radio" name="mode" value="keyword" checked /><span>Keyword</span></label>
+      <label><input type="radio" name="mode" value="semantic" /><span>Meaning</span></label>
+      <label><input type="radio" name="mode" value="hybrid" /><span>Both</span></label>
+    </fieldset>
+    <div class="answer-filter">
+      <label class="filter-field">
+        <span class="filter-label">Letters</span>
+        <select name="len" id="len-select" aria-label="Answer length">
+          <option value="">Any</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span class="filter-label">Pattern</span>
+        <input
+          type="text"
+          name="pattern"
+          id="pattern-input"
+          class="pattern-input"
+          placeholder="P?R?S"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="40"
+          aria-describedby="pattern-hint"
+        />
+      </label>
+      <span class="filter-hint" id="pattern-hint">? = unknown letter</span>
+    </div>
+    <p class="mode-note" id="mode-note" hidden>
+      Meaning search finds clues with different wording. It currently covers a 12,000-clue sample.
+    </p>
+  </form>
+
+  <p class="result-count" id="result-count" hidden></p>
+  <div class="result-groups" id="results"></div>
+  <p class="empty-state" id="empty-state" hidden>No matches yet — try different wording.</p>
+</Layout>
+
+<script>
+  const form = document.getElementById('search-form') as HTMLFormElement;
+  const input = document.getElementById('search-input') as HTMLInputElement;
+  const resultsEl = document.getElementById('results') as HTMLDivElement;
+  const emptyEl = document.getElementById('empty-state') as HTMLParagraphElement;
+  const countEl = document.getElementById('result-count') as HTMLParagraphElement;
+
+  interface ClueResult {
+    id: number;
+    clue: string;
+    slug: string;
+    answer: string;
+    answer_length: number;
+    source: string | null;
+  }
+
+  const modeNote = document.getElementById('mode-note') as HTMLParagraphElement;
+  const lenSelect = document.getElementById('len-select') as HTMLSelectElement;
+  const patternInput = document.getElementById('pattern-input') as HTMLInputElement;
+  const modeInputs = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="mode"]'));
+  const currentMode = () => modeInputs.find((r) => r.checked)?.value ?? 'keyword';
+
+  // Restore ?mode= from the URL so a mode can be linked to directly.
+  const urlMode = new URLSearchParams(location.search).get('mode');
+  for (const r of modeInputs) if (r.value === urlMode) r.checked = true;
+  modeNote.hidden = currentMode() === 'keyword';
+
+  // Answer filter: a pattern (P?R?S) fixes the length, so it overrides the Letters select.
+  const normalizePattern = (v: string) => v.toUpperCase().replace(/[\s-]/g, '').replace(/[._*]/g, '?');
+  const currentPattern = () => {
+    const p = normalizePattern(patternInput.value);
+    return /^[A-Z0-9?]{1,40}$/.test(p) ? p : '';
+  };
+  function syncLengthFromPattern() {
+    const p = currentPattern();
+    lenSelect.disabled = p.length > 0;
+    if (p) {
+      if (!lenSelect.querySelector(`option[value="${p.length}"]`)) lenSelect.add(new Option(String(p.length), String(p.length)));
+      lenSelect.value = String(p.length);
+    }
+  }
+  const startParams = new URLSearchParams(location.search);
+  patternInput.value = startParams.get('pattern') ?? '';
+  const startLen = startParams.get('len');
+  if (startLen && lenSelect.querySelector(`option[value="${startLen}"]`)) lenSelect.value = startLen;
+  syncLengthFromPattern();
+
+  function filterParams() {
+    const p = currentPattern();
+    if (p) return `&pattern=${encodeURIComponent(p)}`;
+    return lenSelect.value ? `&len=${lenSelect.value}` : '';
+  }
+
+  /** Keep mode / len / pattern in the address bar so a search setup can be shared. */
+  function syncUrl() {
+    const url = new URL(location.href);
+    const mode = currentMode();
+    const p = currentPattern();
+    if (mode === 'keyword') url.searchParams.delete('mode');
+    else url.searchParams.set('mode', mode);
+    if (p) url.searchParams.set('pattern', p);
+    else url.searchParams.delete('pattern');
+    if (!p && lenSelect.value) url.searchParams.set('len', lenSelect.value);
+    else url.searchParams.delete('len');
+    history.replaceState(null, '', url);
+  }
+
+  let debounceTimer: ReturnType<typeof setTimeout>;
+  let requestSeq = 0; // ignore responses that arrive after a newer request
+
+  async function runSearch(query: string) {
+    const seq = ++requestSeq;
+    if (!query.trim()) {
+      resultsEl.innerHTML = '';
+      emptyEl.hidden = true;
+      countEl.hidden = true;
+      return;
+    }
+
+    const mode = currentMode();
+    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&mode=${mode}${filterParams()}`);
+    const data: { results: ClueResult[]; error?: string } = await res.json();
+    if (seq !== requestSeq) return;
+
+    resultsEl.innerHTML = '';
+    emptyEl.hidden = data.results.length !== 0;
+    emptyEl.textContent = filterParams()
+      ? 'No answers of that length or pattern for this clue — loosen the filter or reword the clue.'
+      : 'No matches yet — try different wording.';
+
+    // Group rows by clue text so each clue heading appears once,
+    // with all of its possible answers listed underneath.
+    const groups = new Map<string, ClueResult[]>();
+    for (const row of data.results) {
+      const key = row.clue;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(row);
+    }
+
+    countEl.hidden = groups.size === 0;
+    countEl.textContent = `${groups.size} clue${groups.size === 1 ? '' : 's'} found`;
+
+    for (const [clueText, rows] of groups) {
+      const group = document.createElement('div');
+      group.className = 'clue-group';
+
+      const heading = document.createElement('a');
+      heading.className = 'clue-heading';
+      heading.href = `/clue/${rows[0].slug}`;
+      heading.textContent = clueText;
+      group.appendChild(heading);
+
+      const answersWrap = document.createElement('div');
+      answersWrap.className = 'answers-wrap';
+
+      for (const row of rows) {
+        const answerRow = document.createElement('a');
+        answerRow.href = `/clue/${row.slug}`;
+        answerRow.className = 'answer-row';
+
+        // Same letter-box grid as the clue pages; letters fixed by the pattern are marked.
+        const grid = document.createElement('span');
+        grid.className = 'answer-grid';
+        grid.setAttribute('role', 'img');
+        grid.setAttribute('aria-label', row.answer);
+        grid.style.setProperty('--n', String(row.answer.length));
+        const pattern = currentPattern();
+        row.answer.split('').forEach((letter, i) => {
+          const box = document.createElement('span');
+          box.className = 'letter-box';
+          if (pattern[i] && pattern[i] !== '?') box.classList.add('letter-box--given');
+          box.textContent = letter;
+          box.setAttribute('aria-hidden', 'true');
+          grid.appendChild(box);
+        });
+        answerRow.appendChild(grid);
+
+        const meta = document.createElement('span');
+        meta.className = 'answer-meta';
+        meta.textContent = `${row.answer_length} letters`;
+        answerRow.appendChild(meta);
+
+        answersWrap.appendChild(answerRow);
+      }
+
+      group.appendChild(answersWrap);
+      resultsEl.appendChild(group);
+    }
+  }
+
+  input.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => runSearch(input.value), 200);
+  });
+
+  for (const r of modeInputs) {
+    r.addEventListener('change', () => {
+      const mode = currentMode();
+      modeNote.hidden = mode === 'keyword';
+      syncUrl();
+      if (input.value.trim()) runSearch(input.value);
+      input.focus();
+    });
+  }
+
+  lenSelect.addEventListener('change', () => {
+    syncUrl();
+    if (input.value.trim()) runSearch(input.value);
+  });
+
+  patternInput.addEventListener('input', () => {
+    syncLengthFromPattern();
+    syncUrl();
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      if (input.value.trim()) runSearch(input.value);
+    }, 200);
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    runSearch(input.value);
+  });
+</script>
+
+<style>
+  .mode-toggle {
+    border: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+
+  .mode-toggle legend {
+    float: left;
+    margin-right: 0.35rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .mode-toggle label {
+    cursor: pointer;
+  }
+
+  .mode-toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mode-toggle span {
+    display: inline-block;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .mode-toggle input:checked + span {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .mode-toggle input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .answer-filter {
+    margin-top: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+
+  .filter-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .filter-label {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .answer-filter select,
+  .answer-filter .pattern-input {
+    font-family: 'Courier New', monospace;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    padding: 0.2rem 0.45rem;
+  }
+
+  .answer-filter .pattern-input {
+    width: 9.5rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .answer-filter .pattern-input::placeholder {
+    color: var(--line);
+  }
+
+  .answer-filter select:disabled {
+    opacity: 0.55;
+  }
+
+  .answer-filter select:focus-visible,
+  .answer-filter .pattern-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .filter-hint {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 480px) {
+    .mode-toggle {
+      gap: 0.3rem;
+    }
+
+    .mode-toggle span {
+      padding: 0.2rem 0.5rem;
+      letter-spacing: 0.03em;
+    }
+  }
+
+  .mode-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+</style>

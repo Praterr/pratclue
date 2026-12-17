@@ -1,0 +1,359 @@
+[
+  {
+    "type": "exact",
+    "query": "Some Prado hangings",
+    "answer": "GOYAS",
+    "source_id": 3153487,
+    "source_clue": "Some Prado hangings"
+  },
+  {
+    "type": "exact",
+    "query": "Mary Poppins or Mrs. Doubtfire, e.g.",
+    "answer": "NANNY",
+    "source_id": 2155650,
+    "source_clue": "Mary Poppins or Mrs. Doubtfire, e.g."
+  },
+  {
+    "type": "exact",
+    "query": "Year of Sir Francis Bacon's birth",
+    "answer": "MDLXI",
+    "source_id": 3842916,
+    "source_clue": "Year of Sir Francis Bacon's birth"
+  },
+  {
+    "type": "exact",
+    "query": "Chess pieces: Abbr.",
+    "answer": "KBS",
+    "source_id": 819838,
+    "source_clue": "Chess pieces: Abbr."
+  },
+  {
+    "type": "exact",
+    "query": "British medal for gallant seamen.",
+    "answer": "CGM",
+    "source_id": 685509,
+    "source_clue": "British medal for gallant seamen."
+  },
+  {
+    "type": "exact",
+    "query": "Crime syndicate boss",
+    "answer": "CAPO",
+    "source_id": 991778,
+    "source_clue": "Crime syndicate boss"
+  },
+  {
+    "type": "exact",
+    "query": "Holder of ccs in ORs",
+    "answer": "IVBAG",
+    "source_id": 1670407,
+    "source_clue": "Holder of ccs in ORs"
+  },
+  {
+    "type": "exact",
+    "query": "Props for Chaplin",
+    "answer": "CANES",
+    "source_id": 2747382,
+    "source_clue": "Props for Chaplin"
+  },
+  {
+    "type": "exact",
+    "query": "\"Goodie\" on classic radio",
+    "answer": "OLDIE",
+    "source_id": 62092,
+    "source_clue": "\"Goodie\" on classic radio"
+  },
+  {
+    "type": "exact",
+    "query": "Side of a fight that almost always loses",
+    "answer": "TORO",
+    "source_id": 3074914,
+    "source_clue": "Side of a fight that almost always loses"
+  },
+  {
+    "type": "exact",
+    "query": "Place for a sweater",
+    "answer": "SAUNA",
+    "source_id": 2634788,
+    "source_clue": "Place for a sweater"
+  },
+  {
+    "type": "exact",
+    "query": "\"Under love's heavy burden do I sink\" speaker",
+    "answer": "ROMEO",
+    "source_id": 184996,
+    "source_clue": "\"Under love's heavy burden do I sink\" speaker"
+  },
+  {
+    "type": "exact",
+    "query": "Cable info source",
+    "answer": "CNN",
+    "source_id": 724396,
+    "source_clue": "Cable info source"
+  },
+  {
+    "type": "exact",
+    "query": "Olajuwan of basketball",
+    "answer": "AKEEM",
+    "source_id": 2418739,
+    "source_clue": "Olajuwan of basketball"
+  },
+  {
+    "type": "exact",
+    "query": "Seat of Val Verde County, Texas",
+    "answer": "DELRIO",
+    "source_id": 2988347,
+    "source_clue": "Seat of Val Verde County, Texas"
+  },
+  {
+    "type": "exact",
+    "query": "People part with them",
+    "answer": "COMBS",
+    "source_id": 2585168,
+    "source_clue": "People part with them"
+  },
+  {
+    "type": "exact",
+    "query": "Nashville or New Orleans",
+    "answer": "CITY",
+    "source_id": 2310210,
+    "source_clue": "Nashville or New Orleans"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Lawyers, abbreviated",
+    "answer": "ATTYS",
+    "source_id": 1957453,
+    "source_clue": "Law men: Abbr."
+  },
+  {
+    "type": "paraphrase",
+    "query": "Sea god's three-pronged spear",
+    "answer": "TRIDENT",
+    "source_id": 1731372,
+    "source_clue": "Implement for Poseidon"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Nonsense talk, informally",
+    "answer": "HOGWASH",
+    "source_id": 3830673,
+    "source_clue": "Worthless speech: Colloq."
+  },
+  {
+    "type": "paraphrase",
+    "query": "Doctors' group founded in 1847",
+    "answer": "AMA",
+    "source_id": 1626910,
+    "source_clue": "Health standards org. since 1847"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Western film star Mix's first name",
+    "answer": "TOM",
+    "source_id": 2222964,
+    "source_clue": "Mix or Swift"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Horror actor who was a peer of Karloff and Chaney",
+    "answer": "BELA",
+    "source_id": 652382,
+    "source_clue": "Boris and Lon's contemporary"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Heroine of the Phillips novel The Deluge",
+    "answer": "ANITA",
+    "source_id": 1493437,
+    "source_clue": "Girl in Phillips' \"The Deluge.\""
+  },
+  {
+    "type": "paraphrase",
+    "query": "Radio word meaning your turn to talk",
+    "answer": "OVER",
+    "source_id": 21447,
+    "source_clue": "\"Back to you,\" on a walkie-talkie"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Two art deco fashion illustrations by a Russian-French designer",
+    "answer": "ERTES",
+    "source_id": 135959,
+    "source_clue": "\"Rose Gown\" and \"Feather Gown,\" for two"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Automobile brand discontinued in 1957",
+    "answer": "NASH",
+    "source_id": 753142,
+    "source_clue": "Car last made in 1957"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Font choice when writing a document",
+    "answer": "TYPEFACE",
+    "source_id": 3807636,
+    "source_clue": "Word processing decision"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Escaped or bolted",
+    "answer": "RAN",
+    "source_id": 1363587,
+    "source_clue": "Flew the coop"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Fortune-telling card deck with a pentacles suit",
+    "answer": "TAROT",
+    "source_id": 2583755,
+    "source_clue": "Pentacle bearer, perhaps"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Dune in the UK",
+    "answer": "DENE",
+    "source_id": 686304,
+    "source_clue": "British sand hill"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Actress married to John Cassavetes",
+    "answer": "GENA",
+    "source_id": 168529,
+    "source_clue": "\"The Skeleton Key\" actor Rowlands"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Genre of the singer of Umbrella",
+    "answer": "URBANPOP",
+    "source_id": 2883732,
+    "source_clue": "Rihanna's music, for example"
+  },
+  {
+    "type": "paraphrase",
+    "query": "Bacteria found in a sore throat swab",
+    "answer": "STREP",
+    "source_id": 3469506,
+    "source_clue": "Throat-culture finding, sometimes"
+  },
+  {
+    "type": "partial",
+    "query": "building in Arlington",
+    "answer": "PENTAGON",
+    "source_id": 701784,
+    "source_clue": "Building in Arlington, Va."
+  },
+  {
+    "type": "partial",
+    "query": "handheld game company",
+    "answer": "TOMY",
+    "source_id": 2683198,
+    "source_clue": "Popular handheld game company"
+  },
+  {
+    "type": "partial",
+    "query": "discourages traveling",
+    "answer": "NBA",
+    "source_id": 2493149,
+    "source_clue": "Org. that discourages traveling"
+  },
+  {
+    "type": "partial",
+    "query": "Norsk Folkemuseum",
+    "answer": "OSLO",
+    "source_id": 2360422,
+    "source_clue": "Norsk Folkemuseum site"
+  },
+  {
+    "type": "partial",
+    "query": "leafy cover",
+    "answer": "CANOPY",
+    "source_id": 1391146,
+    "source_clue": "Forest's leafy cover"
+  },
+  {
+    "type": "partial",
+    "query": "Fuzzy Wuzzy",
+    "answer": "ABEAR",
+    "source_id": 3709008,
+    "source_clue": "What Fuzzy Wuzzy was"
+  },
+  {
+    "type": "partial",
+    "query": "Vegas machine",
+    "answer": "SLOT",
+    "source_id": 3629813,
+    "source_clue": "Vegas machine, for short"
+  },
+  {
+    "type": "partial",
+    "query": "took a cab",
+    "answer": "RODE",
+    "source_id": 3499855,
+    "source_clue": "Took a cab or train"
+  },
+  {
+    "type": "partial",
+    "query": "like Niagara",
+    "answer": "AROAR",
+    "source_id": 3189512,
+    "source_clue": "Sounding like Niagara"
+  },
+  {
+    "type": "partial",
+    "query": "Chuan Leekpai",
+    "answer": "THAI",
+    "source_id": 2000923,
+    "source_clue": "Like Prime Minister Chuan Leekpai"
+  },
+  {
+    "type": "partial",
+    "query": "within reach",
+    "answer": "MEETABLE",
+    "source_id": 3788055,
+    "source_clue": "Within reach, as goals"
+  },
+  {
+    "type": "partial",
+    "query": "Houdini Museum",
+    "answer": "SCRANTON",
+    "source_id": 3100057,
+    "source_clue": "Site of the Houdini Museum"
+  },
+  {
+    "type": "partial",
+    "query": "nostrils",
+    "answer": "NARINE",
+    "source_id": 2409307,
+    "source_clue": "Of the nostrils"
+  },
+  {
+    "type": "partial",
+    "query": "smoothed",
+    "answer": "PLANED",
+    "source_id": 3133522,
+    "source_clue": "Smoothed, in a way"
+  },
+  {
+    "type": "partial",
+    "query": "imposed penance",
+    "answer": "SHROVE",
+    "source_id": 1733185,
+    "source_clue": "Imposed penance on"
+  },
+  {
+    "type": "partial",
+    "query": "public policy ads",
+    "answer": "ISSUEORIENTED",
+    "source_id": 1375807,
+    "source_clue": "Focused on public policy, as ads"
+  },
+  {
+    "type": "partial",
+    "query": "walk one's dog",
+    "answer": "ONALEAD",
+    "source_id": 3686776,
+    "source_clue": "Way to walk one's dog"
+  }
+]

@@ -1,0 +1,82 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getAnswersForSlug } from '../../lib/clues';
+import { env } from 'cloudflare:workers';
+
+const { slug } = Astro.params;
+const db = (env as unknown as Env).DB;
+const answers = slug ? await getAnswersForSlug(db, slug) : [];
+const clueText = answers[0]?.clue ?? slug?.replace(/-/g, ' ');
+
+// One slug can cover several wordings of a clue ("Nonsense!", "Nonsense."), so the same
+// answer appears once per wording/puzzle. Show each answer once, most-used first.
+interface AnswerGroup {
+  answer: string;
+  length: number;
+  uses: number;
+  firstYear?: string;
+  lastYear?: string;
+}
+const groupMap = new Map<string, AnswerGroup>();
+for (const row of answers) {
+  const key = row.answer.toUpperCase();
+  const g = groupMap.get(key) ?? { answer: key, length: row.answer_length, uses: 0 };
+  g.uses++;
+  const year = row.puzzle_date?.slice(0, 4);
+  if (year && /^\d{4}$/.test(year)) {
+    if (!g.firstYear || year < g.firstYear) g.firstYear = year;
+    if (!g.lastYear || year > g.lastYear) g.lastYear = year;
+  }
+  groupMap.set(key, g);
+}
+const groups = [...groupMap.values()].sort(
+  (a, b) => b.uses - a.uses || a.length - b.length || a.answer.localeCompare(b.answer)
+);
+const years = (g: AnswerGroup) =>
+  !g.firstYear ? '' : g.firstYear === g.lastYear ? ` · ${g.firstYear}` : ` · ${g.firstYear}–${g.lastYear}`;
+
+if (answers.length === 0) {
+  Astro.response.status = 404; // avoid soft-404s in search engines
+} else {
+  // Clue answers rarely change: let browsers and crawlers reuse the page.
+  Astro.response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+}
+---
+<Layout
+  title={`${clueText} — Crossword Clue Answers | Pratclue`}
+  description={`Find all crossword answers for the clue "${clueText}".`}
+>
+  <p><a href="/">&larr; back to search</a></p>
+
+  {answers.length === 0 && (
+    <>
+      <h1>{clueText}</h1>
+      <p class="empty-state">No answers on file yet for this clue.</p>
+    </>
+  )}
+
+  {answers.length > 0 && (
+    <div class="result-groups">
+      <div class="clue-group">
+        <h1 class="clue-heading" style="font-size: 1.3rem; margin-bottom: 0.25rem;">{clueText}</h1>
+        <p class="answer-meta" style="margin: 0 0 1rem;">
+          {groups.length} {groups.length === 1 ? 'answer' : 'answers'}, most common first
+        </p>
+        <div class="answers-wrap">
+          {groups.map((g) => (
+            <div class="answer-row">
+              <span class="answer-grid" role="img" aria-label={g.answer} style={`--n: ${g.answer.length}`}>
+                {g.answer.split('').map((letter) => (
+                  <span class="letter-box" aria-hidden="true">{letter}</span>
+                ))}
+              </span>
+              <span class="answer-meta">
+                {g.length} letters{g.uses > 1 ? ` · ${g.uses} puzzles` : ''}{years(g)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+</Layout>

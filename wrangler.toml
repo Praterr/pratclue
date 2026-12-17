@@ -1,0 +1,21 @@
+name = "pratclue"
+compatibility_date = "2024-11-01"
+compatibility_flags = [ "nodejs_compat" ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pratclue-db"
+database_id = "7d25b9c0-744d-4f17-9b48-7d09f65a6403"
+migrations_dir = "../../migrations"
+
+# --- Semantic search (see scripts/embed.mjs) ---
+# Workers AI and Vectorize have no local emulation: in `astro dev` these
+# connect to the real Cloudflare services (requires `npx wrangler login`).
+[ai]
+binding = "AI"
+remote = true
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "pratclue-clues"
+remote = true
