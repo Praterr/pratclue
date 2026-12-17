@@ -8,6 +8,9 @@ export interface ClueRow {
   puzzle_date: string | null;
 }
 
+/** Real clues are short; extra words only add FTS work (an 80-word query took ~3s). */
+const MAX_QUERY_WORDS = 12;
+
 /** Escape a raw user query for safe use inside an FTS5 MATCH expression. */
 function toFtsQuery(raw: string): string {
   // Wrap each word in quotes and join with AND-implicit space,
@@ -16,6 +19,7 @@ function toFtsQuery(raw: string): string {
     .trim()
     .split(/\s+/)
     .filter(Boolean)
+    .slice(0, MAX_QUERY_WORDS)
     .map((w) => `"${w.replace(/"/g, '""')}"*`);
   return words.join(' ');
 }
